@@ -92,6 +92,17 @@ def _execute(
     return result
 
 
+def check_rate_limit(db: Session, user_id) -> None:
+    recent = db.scalar(
+        select(func.count()).select_from(AgentRun).where(
+            AgentRun.requested_by == user_id,
+            AgentRun.started_at >= datetime.now(UTC) - timedelta(minutes=1),
+        )
+    )
+    if recent >= MAX_RUNS_PER_MINUTE:
+        raise ApiError(429, "rate_limited", "Too many AI requests.", {"Retry-After": "60"})
+
+
 def run_assistant(
     db: Session,
     provider: AIProvider,
@@ -100,14 +111,7 @@ def run_assistant(
     message: str,
     request_id: str,
 ) -> tuple[AgentRun, list[dict]]:
-    recent = db.scalar(
-        select(func.count()).select_from(AgentRun).where(
-            AgentRun.requested_by == user.id,
-            AgentRun.started_at >= datetime.now(UTC) - timedelta(minutes=1),
-        )
-    )
-    if recent >= MAX_RUNS_PER_MINUTE:
-        raise ApiError(429, "rate_limited", "Too many AI requests.", {"Retry-After": "60"})
+    check_rate_limit(db, user.id)
 
     run = AgentRun(
         workspace_id=workspace.id, requested_by=user.id, agent_type="executive",

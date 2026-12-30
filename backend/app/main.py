@@ -14,6 +14,7 @@ from app.api.v1.workspaces import router as workspaces_router
 from app.config import Settings
 from app.database import create_database_engine, create_session_factory
 from app.errors import register_error_handling
+from app.search.tavily import SearchProvider, TavilySearch
 
 
 def create_app(
@@ -21,6 +22,7 @@ def create_app(
     *,
     engine_factory: Callable[[Settings], Engine] = create_database_engine,
     ai_provider: AIProvider | None = None,
+    search_provider: SearchProvider | None = None,
 ) -> FastAPI:
     app_settings = settings or Settings()
 
@@ -38,9 +40,16 @@ def create_app(
                 model=app_settings.ai_model,
             )
         app.state.ai_provider = provider
+        search = search_provider
+        search_key = app_settings.tavily_api_key.get_secret_value()
+        if search is None and search_key:
+            search = TavilySearch(search_key)
+        app.state.search_provider = search
         yield
         if isinstance(provider, OpenAICompatibleProvider):
             provider.close()
+        if isinstance(search, TavilySearch):
+            search.close()
         app.state.engine.dispose()
 
     app = FastAPI(title=app_settings.app_name, lifespan=lifespan)
