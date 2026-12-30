@@ -39,13 +39,15 @@ def _seed_roles(db):
     manage = Permission(key="workspace.manage", description="manage")
     owner = Role(name="owner", description="owner")
     viewer = Role(name="read_only", description="viewer")
-    db.add_all([read, manage, owner, viewer])
+    agent = [Permission(key=k, description=k) for k in ("agent.run", "agent.read")]
+    db.add_all([read, manage, owner, viewer, *agent])
     db.flush()
     db.add_all(
         [
             RolePermission(role_id=owner.id, permission_id=read.id),
             RolePermission(role_id=owner.id, permission_id=manage.id),
             RolePermission(role_id=viewer.id, permission_id=read.id),
+            *[RolePermission(role_id=owner.id, permission_id=p.id) for p in agent],
         ]
     )
     db.commit()

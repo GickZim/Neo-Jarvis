@@ -4,7 +4,19 @@ NEO JARVIS is an independent, multi-business AI operations platform. Its first w
 
 ## Current status
 
-Milestone 1 (backend foundation) and Milestone 2 (identity and business management) are built: owner login with server-side sessions, roles, permissions, workspace memberships, workspace isolation, workspace profile and settings endpoints, and audit events. No AI agents, CRM features, messaging, integrations or frontend screens are included yet.
+Milestones 1 to 3 are built: backend foundation; owner login, workspaces and permissions; and the AI layer (provider interface, tool registry, orchestrator and run endpoints with two read-only tools). No CRM features, messaging, integrations, background workers or frontend screens are included yet.
+
+### AI setup
+
+Copy the `AI_*` lines from `backend/.env.example` into `backend/.env` and set `AI_API_KEY`. Then call `POST /api/v1/workspaces/{workspace_id}/ai/runs`:
+
+```json
+{"task_type": "assistant_chat", "input": {"message": "What do you know about this business?"}}
+```
+
+Free tiers may use prompts and replies to improve the vendor's products, so do not send client or confidential data through one.
+
+Known gaps: runs are synchronous, there is no conversation memory, and tools that need approval are refused.
 
 ### First-time owner setup (from `backend/`, after `alembic upgrade head`)
 
