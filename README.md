@@ -10,6 +10,16 @@ Milestones 1 to 3 are built: backend foundation; owner login, workspaces and per
 
 Prospects, contacts, activities and pipeline stages under `/api/v1/workspaces/{workspace_id}/`. Leads are scored with the SRS weights and probable duplicates are flagged, never merged. A source is required for every prospect. It is sent inside the create request because the API Specification has no lead-source endpoint. Web discovery and campaigns are not built yet.
 
+### Prospect discovery (Milestone 4, part B)
+
+Set `TAVILY_API_KEY` in `backend/.env`, then call the AI run endpoint:
+
+```json
+{"task_type": "research_prospects", "input": {"industry": "construction", "city": "Bulawayo", "max_results": 5}}
+```
+
+It returns candidates with source links and duplicate warnings. Pages that look like directories are marked `"page_type": "directory"`, listed last and given no `suggested_prospect`. The check is a rule of thumb and names come from page titles, so confirm both. Nothing is saved until you check a candidate and send its `suggested_prospect` to `POST /prospects`. Campaign drafts are not built yet.
+
 ### AI setup
 
 Copy the `AI_*` lines from `backend/.env.example` into `backend/.env` and set `AI_API_KEY`. Then call `POST /api/v1/workspaces/{workspace_id}/ai/runs`:
