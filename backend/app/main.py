@@ -9,6 +9,7 @@ from app.ai.provider import AIProvider, OpenAICompatibleProvider
 from app.api.v1.ai import router as ai_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
+from app.api.v1.prospects import router as prospects_router
 from app.api.v1.workspaces import router as workspaces_router
 from app.config import Settings
 from app.database import create_database_engine, create_session_factory
@@ -45,7 +46,7 @@ def create_app(
     app = FastAPI(title=app_settings.app_name, lifespan=lifespan)
     app.state.settings = app_settings
     register_error_handling(app, app_settings.allowed_origins)
-    for router in (health_router, auth_router, workspaces_router, ai_router):
+    for router in (health_router, auth_router, workspaces_router, ai_router, prospects_router):
         app.include_router(router, prefix="/api/v1")
     return app
 

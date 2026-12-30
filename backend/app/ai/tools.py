@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import AuditEvent, BusinessWorkspace
-from app.services import workspaces
+from app.services import crm, workspaces
 
 
 class NoInput(BaseModel):
@@ -23,6 +23,15 @@ class ActivityInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     limit: int = Field(default=10, ge=1, le=20, description="How many events to return")
+
+
+class ProspectSearchInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name_contains: str | None = Field(default=None, max_length=200)
+    city: str | None = Field(default=None, max_length=100)
+    min_score: int | None = Field(default=None, ge=0, le=100)
+    limit: int = Field(default=10, ge=1, le=20)
 
 
 @dataclass(frozen=True)
@@ -71,6 +80,30 @@ def _recent_activity(db: Session, workspace: BusinessWorkspace, args: ActivityIn
     }
 
 
+def _search_prospects(db: Session, workspace: BusinessWorkspace, args: ProspectSearchInput) -> dict:
+    rows = crm.search(
+        db, workspace.id, query=args.name_contains, city=args.city,
+        min_score=args.min_score, limit=args.limit + 1,
+    )
+    names = {s.id: s.name for s in crm.stages(db, workspace.id)}
+    # Company facts only: emails, phone numbers and contacts are not sent to the AI provider.
+    return {
+        "prospects": [
+            {
+                "company_name": p.company_name,
+                "industry": p.industry,
+                "city": p.city,
+                "website": p.website,
+                "score": p.qualification_score,
+                "stage": names[p.pipeline_stage_id],
+                "verification_status": p.verification_status,
+            }
+            for p in rows[: args.limit]
+        ],
+        "more_available": len(rows) > args.limit,
+    }
+
+
 REGISTRY: dict[str, Tool] = {
     tool.name: tool
     for tool in (
@@ -87,6 +120,13 @@ REGISTRY: dict[str, Tool] = {
             input_model=ActivityInput,
             permission="workspace.read",
             handler=_recent_activity,
+        ),
+        Tool(
+            name="search_prospects",
+            description="Search this business's saved sales prospects, newest first.",
+            input_model=ProspectSearchInput,
+            permission="prospect.read",
+            handler=_search_prospects,
         ),
     )
 }

@@ -40,14 +40,20 @@ def _seed_roles(db):
     owner = Role(name="owner", description="owner")
     viewer = Role(name="read_only", description="viewer")
     agent = [Permission(key=k, description=k) for k in ("agent.run", "agent.read")]
-    db.add_all([read, manage, owner, viewer, *agent])
+    crm = [
+        Permission(key=k, description=k)
+        for k in ("prospect.read", "prospect.create", "prospect.update",
+                  "contact.create", "activity.create")
+    ]
+    db.add_all([read, manage, owner, viewer, *agent, *crm])
     db.flush()
     db.add_all(
         [
             RolePermission(role_id=owner.id, permission_id=read.id),
             RolePermission(role_id=owner.id, permission_id=manage.id),
             RolePermission(role_id=viewer.id, permission_id=read.id),
-            *[RolePermission(role_id=owner.id, permission_id=p.id) for p in agent],
+            *[RolePermission(role_id=owner.id, permission_id=p.id) for p in agent + crm],
+            RolePermission(role_id=viewer.id, permission_id=crm[0].id),
         ]
     )
     db.commit()

@@ -6,6 +6,10 @@ NEO JARVIS is an independent, multi-business AI operations platform. Its first w
 
 Milestones 1 to 3 are built: backend foundation; owner login, workspaces and permissions; and the AI layer (provider interface, tool registry, orchestrator and run endpoints with two read-only tools). No CRM features, messaging, integrations, background workers or frontend screens are included yet.
 
+### CRM (Milestone 4, part A)
+
+Prospects, contacts, activities and pipeline stages under `/api/v1/workspaces/{workspace_id}/`. Leads are scored with the SRS weights and probable duplicates are flagged, never merged. A source is required for every prospect. It is sent inside the create request because the API Specification has no lead-source endpoint. Web discovery and campaigns are not built yet.
+
 ### AI setup
 
 Copy the `AI_*` lines from `backend/.env.example` into `backend/.env` and set `AI_API_KEY`. Then call `POST /api/v1/workspaces/{workspace_id}/ai/runs`:

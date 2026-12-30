@@ -12,12 +12,16 @@ logger = logging.getLogger("neo_jarvis")
 
 
 class ApiError(Exception):
-    def __init__(self, status_code: int, code: str, message: str, headers: dict | None = None):
+    def __init__(
+        self, status_code: int, code: str, message: str, headers: dict | None = None,
+        details: dict | None = None,
+    ):
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.headers = headers
+        self.details = details
 
 
 def error_response(
@@ -63,7 +67,9 @@ def register_error_handling(app: FastAPI, allowed_origins: list[str]) -> None:
 
     @app.exception_handler(ApiError)
     async def handle_api_error(request: Request, exc: ApiError):
-        return error_response(request, exc.status_code, exc.code, exc.message, headers=exc.headers)
+        return error_response(
+            request, exc.status_code, exc.code, exc.message, exc.details, exc.headers
+        )
 
     @app.exception_handler(HTTPException)
     async def handle_http_error(request: Request, exc: HTTPException):

@@ -2,6 +2,13 @@
 
 from app.models.ai import AgentRun, AgentStep, ToolExecution
 from app.models.audit import AuditEvent
+from app.models.crm import (
+    LeadActivity,
+    LeadSource,
+    PipelineStage,
+    Prospect,
+    ProspectContact,
+)
 from app.models.identity import (
     Permission,
     Role,
@@ -13,6 +20,11 @@ from app.models.identity import (
 from app.models.workspace import BusinessSetting, BusinessWorkspace
 
 __all__ = [
+    "LeadActivity",
+    "LeadSource",
+    "PipelineStage",
+    "Prospect",
+    "ProspectContact",
     "AgentRun",
     "AgentStep",
     "ToolExecution",
